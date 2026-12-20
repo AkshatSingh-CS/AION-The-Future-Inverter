@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#080d15"><title>AION — The Future Inverter</title>
+<meta name="description" content="An interactive laboratory for testing which small interventions could create more resilient fictional futures.">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="header"><a class="brand" href="#"><span class="mark"><i></i><i></i><i></i><b></b></span><strong>AION<span>.</span></strong></a><div class="header-title">THE FUTURE INVERTER</div><a class="guide-link" href="/guide.html">User guide</a><span class="header-label"><span class="live"></span> Simulation laboratory</span></header>
+<main>
+<section class="hero"><div class="eyebrow">EXPERIMENT 01 <span></span> INVERSE CAUSAL DESIGN</div><h1>Don't predict the future.<br><em>Design the futures that survive.</em></h1><p>Choose a desired outcome. AION tests hundreds of intervention combinations against the same set of possible worlds, then finds the smallest plan that meets your target.</p><div class="hero-orbit" aria-hidden="true"><div></div><div></div><div></div><span>NOW</span><span>?</span></div></section>
+<div class="notice"><span class="notice-icon">◇</span><span><strong>Fictional city model.</strong> All outcomes are simulated, not real-world forecasts. Intervention costs and relationships are illustrative. Simulation runs locally in your browser.</span></div>
+<div class="workspace">
+<aside class="panel controls">
+  <div class="panel-header"><div><div class="kicker">INPUT</div><h2>Define tomorrow</h2></div><span class="tag">12 weeks</span></div>
+  <label for="scenario">Future stressor</label><select id="scenario"><option value="compound">Compound crisis</option><option value="heat">Extreme heat</option><option value="network">Network outage</option></select><p class="small" id="scenario-desc"></p>
+  <div class="control"><div class="label-row"><label for="severity">Shock intensity</label><output id="severity-val">120%</output></div><input id="severity" type="range" min="60" max="150" step="5" value="120"><div class="ends"><span>Mild</span><span>Extreme</span></div></div>
+  <div class="control"><div class="label-row"><label for="target">Minimum service level</label><output id="target-val">48%</output></div><input id="target" type="range" min="25" max="75" step="1" value="48"><div class="ends"><span>25%</span><span>75%</span></div></div>
+  <div class="control"><div class="label-row"><label for="confidence">Required successful worlds</label><output id="confidence-val">80%</output></div><input id="confidence" type="range" min="50" max="95" step="5" value="80"><div class="ends"><span>50%</span><span>95%</span></div></div>
+  <div class="control"><div class="label-row"><label for="budget">Intervention budget</label><output id="budget-val">12 credits</output></div><input id="budget" type="range" min="0" max="28" step="1" value="12"><div class="ends"><span>0</span><span>28 credits</span></div></div>
+  <button class="primary" id="run"><span class="spark">✦</span> Invert the future</button><button class="secondary" id="reseed">Generate a new set of worlds</button>
+  <div class="seedline"><span>World seed</span><code id="seed">2027</code></div>
+  <p class="small subtle">A successful world keeps every essential service above your chosen floor throughout the simulation.</p>
+</aside>
+<section class="main-column">
+ <div class="panel timeline">
+  <div class="panel-header"><div><div class="kicker">COUNTERFACTUAL COMPARISON</div><h2>One present. Many futures.</h2></div><span class="tag" id="result-status">Searching</span></div>
+  <div id="dirty" class="dirty" hidden>Inputs changed. Run the inverter to test them.</div>
+  <div class="metrics">
+   <div class="metric"><span>Without intervention</span><strong class="baseline" id="base-p">—</strong><small>successful worlds</small></div>
+   <div class="metric"><span id="active-label">Optimized intervention</span><strong class="mint" id="best-p">—</strong><small>successful worlds</small></div>
+   <div class="metric impact"><span>Worlds rescued*</span><strong id="improvement">—</strong><small>percentage-point gain</small></div>
+  </div>
+  <div class="chart-header"><span>Weakest essential service (%)</span><span>10th–90th percentile bands</span></div><div class="chart-wrapper"><canvas id="chart" role="img" aria-label="Baseline and intervention trajectories across simulated weeks"></canvas></div>
+  <div class="legend"><span><i class="legend-line red"></i>No intervention</span><span><i class="legend-line green"></i>Selected plan</span><span><i class="legend-line threshold"></i>Service floor</span></div>
+  <p class="small subtle chart-foot">*Net gain in successful simulated worlds. Bands show the variation across fictional scenarios, not statistical confidence intervals.</p>
+ </div>
+ <div class="panel systems">
+  <div class="panel-header"><div><div class="kicker">CASCADE ANALYSIS</div><h2>Six systems. One city.</h2></div><span class="tag">Mean minimum %</span></div>
+  <div id="systems"></div>
+ </div>
+</section>
+<aside class="panel plan">
+ <div class="panel-header"><div><div class="kicker">OUTPUT</div><h2>Smallest viable plan</h2></div><span class="plan-icon">✣</span></div>
+ <div class="plan-status" id="plan-status"><span class="live"></span><strong>Searching possible worlds</strong></div>
+ <p class="plan-description" id="plan-description">Testing intervention sets using paired scenarios.</p>
+ <div class="plan-cost"><div><span>Cost</span><strong id="cost">—</strong></div><div><span>Budget</span><strong id="allowance">—</strong></div><div><span>Worlds tested</span><strong id="worlds-count">—</strong></div></div>
+ <div class="progress-track"><div id="cost-bar"></div></div>
+ <div class="action-header"><h3>Intervention switches</h3><button class="text-button" id="restore">Restore optimum</button></div>
+ <div id="actions"></div>
+ <div class="run-stats"><div><span>Candidate plans</span><b id="tested">—</b></div><div><span>World-plan tests</span><b id="evaluations">—</b></div><div><span>Plans meeting target</span><b id="feasible">—</b></div></div>
+ <div class="small subtle">Toggle interventions to explore a different plan using the same worlds.</div>
+</aside>
+</div>
+<section class="panel explainer"><div><div class="kicker">HOW IT WORKS</div><h2>From outcome to action.</h2><p>AION implements a simple form of inverse design. It generates repeatable synthetic disturbances, simulates the dependencies between six services, exhaustively enumerates affordable combinations, and selects the cheapest plan meeting your desired success rate. If none meet it, the engine reports the strongest available alternative.</p></div><div class="steps"><div><b>01</b><span>Set a target</span><small>Desired outcome, not a forecast</small></div><div><b>02</b><span>Branch worlds</span><small>128 shared disturbance sequences</small></div><div><b>03</b><span>Rewrite interventions</span><small>Enumerate feasible action masks</small></div><div><b>04</b><span>Find a robust plan</span><small>Minimum cost or best fallback</small></div></div><details><summary>Model assumptions and limits</summary><p>Every service is scored from 0–100. Each week has direct simulated damage, fractional recovery toward 100, and losses from dependencies on degraded services. Interventions alter direct protection, recovery and cascade resistance. The paired scenarios are generated by a seeded random process. The engine searches eight binary interventions (256 possible combinations), excluding plans above the budget. Success means all six services stay at or above the threshold for the entire 12-week run. These synthetic parameters are not fitted to real observations. Real use would require validated causal models, calibration, independent testing, ethical review and human decision-makers; a scenario passing this model does not prove an actual crisis would be prevented.</p></details></section>
+<footer><span>AION · The Future Inverter</span><span>Prototype · Synthetic causal model · Reproducible experiment</span></footer>
+</main><script type="module" src="app.mjs"></script></body></html>

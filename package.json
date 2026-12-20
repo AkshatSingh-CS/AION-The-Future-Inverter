@@ -1,0 +1,14 @@
+{
+  "name": "aion-the-future-inverter",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An inverse-design simulator for fictional resilient futures.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:worker": "node scripts/build-worker.mjs",
+    "test": "node scripts/build.mjs && node scripts/build-worker.mjs && node --test tests/*.test.mjs",
+    "dev": "node scripts/build-worker.mjs && node scripts/preview.mjs"
+  },
+  "engines": {"node": ">=22"}
+}
