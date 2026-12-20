@@ -6,6 +6,11 @@ AION is a browser-based **inverse-design simulator**. Starting with a desired ou
 
 > Research prototype. The data, costs and model relationships are synthetic; AION does not predict real events or provide professional advice.
 
+## Live demo
+
+- **[Launch AION](https://aion-the-future-inverter.vercel.app)**
+- **[Read the online user guide](https://aion-the-future-inverter.vercel.app/guide.html)**
+
 ## Use the system
 
 1. Open the simulator and choose a fictional crisis.
@@ -57,7 +62,7 @@ The build places only the simulator, guide, stylesheet, browser modules and erro
 
 ## Deployment
 
-Import this repository into Vercel using the **Other** framework preset (or automatic detection); the checked-in `vercel.json` specifies the build command, output directory, and security response headers. The Git-linked production branch is `main`. The public Vercel deployment is intentionally accessible without sign-in; the separate private ChatGPT Site is not changed.
+Import this repository into Vercel using the **Other** framework preset (or automatic detection); the checked-in `vercel.json` specifies the build command, output directory, and security response headers. The first production release was deployed directly from the verified source snapshot because Vercel's GitHub integration needs access to this repository. To enable automatic deployments for future `main` pushes, authorize the repository in the Vercel GitHub integration and connect it under Project Settings → Git. The public Vercel deployment is intentionally accessible without sign-in; the separate private ChatGPT Site is not changed.
 
 ## Security
 
