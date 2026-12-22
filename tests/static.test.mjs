@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
+import worker from '../build/worker/index.mjs';
 const root=new URL('../',import.meta.url);
 const config=JSON.parse(await readFile(new URL('vercel.json',root),'utf8'));
 test('Vercel build publishes only public allowlisted assets',async()=>{
@@ -16,4 +17,26 @@ test('Vercel configuration sets strict security response headers',()=>{
 test('both user guide and simulator cross-link and have no executable inline content',async()=>{
  const page=await readFile(new URL('dist/index.html',root),'utf8');const guide=await readFile(new URL('dist/guide.html',root),'utf8');
  assert.match(page,/href="\/guide.html"/);assert.match(guide,/href="\/"/);assert.match(guide,/model-generated|synthetic/i);assert.doesNotMatch(guide,/<script\b|\son[a-z]+\s*=/i);assert.doesNotMatch(page,/<script(?![^>]*\bsrc=)[^>]*>/i)
+});
+
+test('static and Worker builds serve the same simulator and guide assets', async () => {
+ const routes = [
+  ['/', 'index.html'], ['/index.html', 'index.html'],
+  ['/guide', 'guide.html'], ['/guide.html', 'guide.html'],
+  ['/style.css', 'style.css'], ['/app.mjs', 'app.mjs'],
+  ['/model.mjs', 'model.mjs'],
+ ];
+ for (const [route, name] of routes) {
+  const source = await readFile(new URL('src/public/' + name, root));
+  const published = await readFile(new URL('dist/' + name, root));
+  const response = await worker.fetch(new Request('https://example.invalid' + route));
+  assert.equal(response.status, 200, route);
+  assert.deepEqual(published, source, name);
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), source, route);
+ }
+ // The Worker has its own text 404; Vercel's HTML 404 must still be copied exactly.
+ assert.deepEqual(
+  await readFile(new URL('dist/404.html', root)),
+  await readFile(new URL('src/public/404.html', root)),
+ );
 });
