@@ -30,7 +30,19 @@ export function validateSettings({scenario,severity,target,confidence,budget}={}
  if(!integer(budget,0,28))throw new RangeError('Budget must be 0–28 credits');
  return Object.freeze({scenario,severity,target,confidence,budget});
 }
-const validateWorldCount=(worlds)=>{if(!Array.isArray(worlds)||!integer(worlds.length,1,128))throw new RangeError('Invalid world count');};
+function validateWorlds(worlds){
+ if(!Array.isArray(worlds)||!integer(worlds.length,1,128))throw new RangeError('Invalid world count');
+ const vector=(values,min,max)=>Array.isArray(values)&&values.length===names.length&&
+  Array.from(values).every(value=>Number.isFinite(value)&&value>=min&&value<=max);
+ let weeks;
+ for(const world of worlds){
+  if(!world||!vector(world.start,0,100)||!Number.isFinite(world.recovery)||world.recovery<0||
+     !Array.isArray(world.shocks)||!integer(world.shocks.length,1,12)||
+     !Array.from(world.shocks).every(shock=>vector(shock,0,Infinity)))throw new RangeError('Invalid world data');
+  if(weeks===undefined)weeks=world.shocks.length;
+  else if(world.shocks.length!==weeks)throw new RangeError('Worlds must have the same number of weeks');
+ }
+}
 const validateTarget=(target)=>{if(!integer(target,25,75))throw new RangeError('Invalid service floor');};
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 function rng(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)>>>0;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
@@ -56,7 +68,11 @@ function plan(mask){
 }
 export function evaluate(mask,worlds,target,details=false){
  if(!integer(mask,0,(1<<interventions.length)-1))throw new RangeError('Invalid intervention mask');
- validateWorldCount(worlds);validateTarget(target);
+ validateWorlds(worlds);validateTarget(target);
+ return evaluateValidated(mask,worlds,target,details);
+}
+// Internal hot path: callers validate the world shape once before optimization.
+function evaluateValidated(mask,worlds,target,details=false){
  const a=plan(mask);let success=0,sum=0;const systemPass=Array(6).fill(0),mins=Array(6).fill(0),minimums=[],series=details?[]:null;
  for(const world of worlds){
   let x=world.start.slice(), lows=x.slice(), line=details?[Math.min(...x)]:null;
@@ -80,12 +96,12 @@ export function evaluate(mask,worlds,target,details=false){
  return r;
 }
 export function optimize(worlds,target,budget,confidence){
- validateWorldCount(worlds);validateTarget(target);
+ validateWorlds(worlds);validateTarget(target);
  if(!integer(budget,0,28)||typeof confidence!=='number'||!Number.isFinite(confidence)||confidence<.5||confidence>.95)throw new RangeError('Invalid optimization constraints');
  let best=null,feasible=0,tested=0;const results=[];
  for(let mask=0;mask<1<<interventions.length;mask++){
   if(costOf(mask)>budget)continue;
-  let r=evaluate(mask,worlds,target);tested++;const meets=r.success>=confidence;if(meets)feasible++;results.push(r);
+  let r=evaluateValidated(mask,worlds,target);tested++;const meets=r.success>=confidence;if(meets)feasible++;results.push(r);
   if(!best){best=r;continue}
   const bm=best.success>=confidence;
   if(meets!==bm){if(meets)best=r;continue}
@@ -93,5 +109,5 @@ export function optimize(worlds,target,budget,confidence){
    if(r.cost<best.cost||(r.cost===best.cost&&(r.success>best.success||(r.success===best.success&&r.meanMin>best.meanMin))))best=r;
   }else if(r.success>best.success||(r.success===best.success&&(r.meanMin>best.meanMin||(r.meanMin===best.meanMin&&r.cost<best.cost))))best=r;
  }
- return {best:evaluate(best.mask,worlds,target,true),tested,feasible,results};
+ return {best:evaluateValidated(best.mask,worlds,target,true),tested,feasible,results};
 }
