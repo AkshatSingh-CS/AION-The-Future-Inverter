@@ -2,6 +2,7 @@ import {names,scenarios,interventions,costOf,makeWorlds,evaluate,optimize,valida
 const $=id=>document.getElementById(id);
 const ids=['scenario','severity','target','confidence','budget'];
 const percent=v=>Math.round(v*100)+'%';
+const resultPercent=v=>Number((v*100).toFixed(2))+'%';
 let seed=2027,state=null,base=null,active=null,result=null,worlds=null,dirty=false,busy=false;
 const rawSettings=()=>({scenario:$('scenario').value,severity:+$('severity').value,target:+$('target').value,confidence:+$('confidence').value/100,budget:+$('budget').value});
 function updateLabels(){
@@ -38,8 +39,8 @@ function run(){
 function render(){
  const met=active.success>=state.confidence && active.cost<=state.budget;
  const isOptimal=active.mask===result.best.mask;
- $('base-p').textContent=percent(base.success);$('best-p').textContent=percent(active.success);
- const delta=Math.round((active.success-base.success)*100);$('improvement').textContent=(delta>=0?'+':'')+delta+' pp';
+ $('base-p').textContent=resultPercent(base.success);$('best-p').textContent=resultPercent(active.success);
+ const delta=Number(((active.success-base.success)*100).toFixed(2));$('improvement').textContent=(delta>=0?'+':'')+delta+' pp';
  $('active-label').textContent=isOptimal?'Optimized intervention':'Custom intervention';
  $('result-status').textContent=dirty?'Inputs pending':met?'Target met':'Target not met';
  status(met?(isOptimal?'Viable plan discovered':'Custom plan meets target'):(active.cost>state.budget?'Over budget':isOptimal?'No plan meets both constraints':'Custom plan misses target'),!met);
@@ -86,7 +87,7 @@ function draw(){
  band(base.traces,'#ea7e8e21');band(active.traces,'#5ce7bd2b');
  c.strokeStyle='#e7c58b';c.setLineDash([6,5]);c.lineWidth=1.2;c.beginPath();c.moveTo(l,Y(state.target));c.lineTo(w-r,Y(state.target));c.stroke();c.setLineDash([]);
  line(base.traces,'#e88b93');line(active.traces,'#5ce7bd');
- canvas.setAttribute('aria-label','Chart of weakest service over 12 weeks. Baseline '+percent(base.success)+' successful worlds; selected plan '+percent(active.success)+'. Target '+state.target+'%. Shaded bands show 10th to 90th percentiles.')
+ canvas.setAttribute('aria-label','Chart of weakest service over 12 weeks. Baseline '+resultPercent(base.success)+' successful worlds; selected plan '+resultPercent(active.success)+'. Target '+state.target+'%. Shaded bands show 10th to 90th percentiles.')
 }
 ids.forEach(id=>$(id).addEventListener('input',markDirty));$('run').addEventListener('click',run);
 $('reseed').addEventListener('click',()=>{if(busy)return;seed=(seed+7919)>>>0;run()});$('restore').addEventListener('click',()=>{if(!busy&&result){active=result.best;render()}});
