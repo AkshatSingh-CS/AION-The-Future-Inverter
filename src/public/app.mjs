@@ -75,7 +75,10 @@ function render(){
 }
 function draw(){
  if(!base||!active)return;const canvas=$('chart'),rect=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=rect.width,h=rect.height;
- if(w<1||h<1)return;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const c=canvas.getContext('2d');c.scale(dpr,dpr);
+ if(w<1||h<1)return;
+ const c=canvas.getContext('2d');
+ if(!c){canvas.hidden=true;$('chart-unavailable').hidden=false;return;}
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);c.scale(dpr,dpr);
  const l=35,r=13,t=12,b=29,pw=w-l-r,ph=h-t-b;
  const X=i=>l+i/12*pw,Y=v=>t+(100-v)*ph/100;
  c.font='10px ui-monospace, monospace';c.lineWidth=1;c.textAlign='right';c.textBaseline='middle';
