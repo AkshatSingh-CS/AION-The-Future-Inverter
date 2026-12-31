@@ -25,13 +25,13 @@ The system is deterministic for a given seed and parameters. Credits and service
 
 ## 3. Interpret the outputs
 
-- **Without intervention:** the fraction of worlds where the baseline preserves every service above the floor.
+- **Without intervention:** the fraction of worlds where the baseline keeps every service at or above the floor.
 - **Selected intervention:** the fraction of the same worlds meeting the floor with the chosen intervention set.
 - **Worlds rescued:** net percentage-point improvement in successful worlds, not literal lives saved.
 - **Timeline:** median weekly minimum-service score and the 10th–90th percentile envelope across worlds. The dashed line marks the service floor.
 - **Cascade analysis:** per-service mean of the lowest score each world reaches. It can identify which modeled dependencies are limiting a plan.
 - **Smallest viable plan:** the least-cost tested set of actions satisfying the success target; if none exists within the budget, the best attainable alternative is shown explicitly.
-- **Search statistics:** affordable combinations, world-plan evaluations and qualifying plans.
+- **Search statistics:** affordable combinations include every plan within the budget, including the no-intervention plan. Qualifying plans are the affordable plans that reach the success target. World-plan evaluations count affordable combinations multiplied by the number of worlds.
 
 ## 4. Try a worked example
 
@@ -41,7 +41,7 @@ Use the default seed **2027**, compound crisis, 120% shock, minimum service 48%,
 - Selected plan: 112 of 128 (~88%).
 - Cost: 12 credits.
 - Chosen actions: Islanded microgrids (4), water reserves (3), rapid repair teams (5).
-- Search: 97 feasible combinations, 12,416 model evaluations.
+- Search: 97 affordable combinations, 12,416 world-plan evaluations and 2 qualifying plans.
 
 Unselect Water reserves to compare a less expensive custom plan; restore the optimum afterward.
 
