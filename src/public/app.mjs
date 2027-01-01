@@ -90,4 +90,9 @@ function draw(){
 }
 ids.forEach(id=>$(id).addEventListener('input',markDirty));$('run').addEventListener('click',run);
 $('reseed').addEventListener('click',()=>{if(busy)return;seed=(seed+7919)>>>0;run()});$('restore').addEventListener('click',()=>{if(!busy&&result){active=result.best;render()}});
-new ResizeObserver(draw).observe($('chart'));updateLabels();run();
+if(typeof ResizeObserver==='function'){
+ new ResizeObserver(draw).observe($('chart'));
+}else{
+ window.addEventListener('resize',draw);
+}
+updateLabels();run();
